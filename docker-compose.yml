@@ -1,0 +1,34 @@
+services:
+  api:
+    build: .
+    container_name: products-api
+    restart: always
+    env_file:
+      - .env
+    depends_on:
+      - db
+    ports:
+      - '${APP_PORT}:8000'
+    command: >
+      sh -c "uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    volumes:
+      - .:/app
+
+  db:
+    image: postgres:17
+    container_name: products-2-postgres
+    restart: always
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
+
